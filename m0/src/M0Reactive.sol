@@ -15,7 +15,7 @@ contract M0Reactive is AbstractReactive {
     address internal constant CRON = 0x0000000000000000000000000000000000fffFfF;
     uint256 internal constant CRON10_TOPIC0 = 0x04463f7c1651e6b9774d7f85c85bb94654e3c46ca79b0c16fb16d4183307b687;
     uint256 internal constant PING_TOPIC0 = uint256(keccak256("Ping(uint256,address)"));
-    uint64 internal constant CALLBACK_GAS = 200_000;
+    uint64 internal constant CALLBACK_GAS = 500_000; // the proxy keeps most of a 200k limit for itself
 
     enum Stage { Idle, Armed, Done }
 
