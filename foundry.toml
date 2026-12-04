@@ -1,0 +1,16 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.29"
+evm_version = "cancun"
+remappings = ["reactive-lib/=lib/reactive-lib-omni/src/"]
+
+# Milestone 0 throwaway contracts live in m0/src.
+[profile.m0]
+src = "m0/src"
+out = "out-m0"
+libs = ["lib"]
+solc_version = "0.8.29"
+evm_version = "cancun"
+remappings = ["reactive-lib/=lib/reactive-lib-omni/src/"]
