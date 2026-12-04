@@ -15,6 +15,8 @@ Built for the Reactive Omni Buildathon. **Work in progress, testnets only.**
 - **Milestone 3 (built):** the web app in `web/`: a landing page at `/` and the live dashboard at `/app`.
 - Not done yet: demo video.
 
+**Live demo (testnet):** https://noticer-ecru.vercel.app · [dashboard](https://noticer-ecru.vercel.app/app)
+
 ## Live addresses (testnets)
 
 | Contract | Chain | Address |
@@ -35,7 +37,8 @@ range) and caches them in the browser.
 cd web && npm install && npm run dev
 ```
 
-On Vercel: root directory `web`, build command `npm run build`, output `dist`. No variables are required. The
+Deployed on Vercel from inside `web/` with `vercel --prod` (build `npm run build`, output `dist`). Pushing to GitHub
+does not redeploy. No variables are required. The
 optional public `VITE_` variables are listed in `web/.env.example`. `web/vercel.json` makes `/app` load directly.
 
 The illustrations in `web/public/art/` are original, hand-written SVG. The font is Outfit, self-hosted.
