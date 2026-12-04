@@ -4,7 +4,8 @@ out = "out"
 libs = ["lib"]
 solc_version = "0.8.29"
 evm_version = "cancun"
-remappings = ["reactive-lib/=lib/reactive-lib-omni/src/"]
+remappings = ["reactive-lib/=lib/reactive-lib-omni/src/", "@openzeppelin/=lib/openzeppelin-contracts/", "forge-std/=lib/forge-std/src/"]
+auto_detect_remappings = false
 
 # Milestone 0 throwaway contracts live in m0/src.
 [profile.m0]
@@ -13,4 +14,5 @@ out = "out-m0"
 libs = ["lib"]
 solc_version = "0.8.29"
 evm_version = "cancun"
-remappings = ["reactive-lib/=lib/reactive-lib-omni/src/"]
+remappings = ["reactive-lib/=lib/reactive-lib-omni/src/", "@openzeppelin/=lib/openzeppelin-contracts/", "forge-std/=lib/forge-std/src/"]
+auto_detect_remappings = false
