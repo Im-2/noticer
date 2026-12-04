@@ -12,7 +12,7 @@ Built for the Reactive Omni Buildathon. **Work in progress, testnets only.**
 - **Milestone 1 (done):** the product contracts in `src/` and their tests.
 - **Milestone 2 (done, live):** ignore, exit and stand down, plus deposit-after-exit, drill, long delay and partial
   liquidity. Every transaction is in [EVIDENCE.md](EVIDENCE.md).
-- **Milestone 3 (built):** the status page in `web/`. Not yet deployed to Vercel.
+- **Milestone 3 (built):** the web app in `web/`: a landing page at `/` and the live dashboard at `/app`.
 - Not done yet: demo video.
 
 ## Live addresses (testnets)
@@ -25,10 +25,10 @@ Built for the Reactive Omni Buildathon. **Work in progress, testnets only.**
 | NoticerReactive | Lasna | `0xf46d84B5407DF0864d2b592c3d54E5A46FE43606` |
 | NoticerVault | Base Sepolia | `0x12f8043E3b7f310a63D4b99e3Cf4FAFD232202D4` |
 
-## Status page
+## Web app
 
-A static Vite + React + viem app. No backend and no database: it reads both chains from the browser and plays no
-part in the automation. It reads events from the deploy block in chunks (halving the chunk when an RPC refuses a
+A static Vite + React + viem app: a landing page at `/` and a dashboard at `/app`. No backend and no database: the
+dashboard reads both chains from the browser and plays no part in the automation. It reads events from the deploy block in chunks (halving the chunk when an RPC refuses a
 range) and caches them in the browser.
 
 ```bash
@@ -36,7 +36,9 @@ cd web && npm install && npm run dev
 ```
 
 On Vercel: root directory `web`, build command `npm run build`, output `dist`. No variables are required. The
-optional public `VITE_` variables are listed in `web/.env.example`.
+optional public `VITE_` variables are listed in `web/.env.example`. `web/vercel.json` makes `/app` load directly.
+
+The illustrations in `web/public/art/` are original, hand-written SVG. The font is Outfit, self-hosted.
 
 Owner actions need a browser wallet holding the owner account; scheduling and cancelling need the timelock's
 proposer and canceller roles. Everyone else gets a read-only view.
