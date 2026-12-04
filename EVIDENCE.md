@@ -1,6 +1,6 @@
 # Evidence
 
-All testnet. Times are UTC on 4 December 2026, taken from block timestamps. Everything below was run live; no Foundry tests exist yet.
+All testnet. Times are UTC on 4 December 2026, taken from block timestamps. Everything below was run live.
 
 Wallet: `0x621e453693Ff446db142A31cF28BD54378166F07`
 
@@ -57,3 +57,154 @@ Cost: the reactive contract's reserve fell from 0.17 to 0.1342816 lREACT (two `r
 | Subscribe in `react()` | Lasna | `0x4593ee5e5098b0ff4da36d8e5572086d8cab3542723761b815186a863c77597d` |
 | Tick, callback request, unsubscribe | Lasna | `0xd3ad09f22ac5f140aa6bf2fde6e9e5cf4af5c9cc2943fadc61620b7dec06d724` |
 | Callback delivery, `CallbackFailure` | Base Sepolia | `0x71cae16bc58bf157d693535de89e17d3631f3302e5f0ffdaaf3a5780ae2400b6` |
+
+## Milestone 2: product contracts, live (4 December 2026)
+
+Times are UTC from block timestamps. Timelock minimum delay 60 s, margin 60 s, near window 150 s. One rule: `setFee` up to 100 basis points is harmless. The "dangerous" change is `setOracle`.
+
+| Contract | Chain | Address | Deploy tx |
+| --- | --- | --- | --- |
+| TimelockController (OpenZeppelin) | Base Sepolia | `0x07F112d2922be726d998850581DB60515432ab0F` | `0xb8986805b37434ec7687ca73547df16c33cf06c266874297a369982c0a781a0c` |
+| DemoToken | Base Sepolia | `0x019F9816C7e6eC74Bd6055CEa287b79BC40085B1` | `0x84d2e478e45c271db65c69dd9be4dbb6d6be4b82b9247db6d8e8ec3f2a31c1ee` |
+| DemoProtocolVault (demo protocol) | Base Sepolia | `0x21B97903CA7227cD04A3069902B1c9b8aE6302Af` | `0x7b8e5a904939f82f8da38ff1b4f548be8849c95bedbe72f6a769fa8b93a20e77` |
+| NoticerReactive | Lasna | `0xf46d84B5407DF0864d2b592c3d54E5A46FE43606` | `0x6170047471f601124d01d96f78bc3b210fde23c726b4675e8b783fc10d629db4` |
+| NoticerVault | Base Sepolia | `0x12f8043E3b7f310a63D4b99e3Cf4FAFD232202D4` | `0x057c59ccf129609fa570930d471a16f916a1be2d86c4ca436358e3f56a9d5a62` |
+
+NoticerReactive has the same address as a Milestone 0 contract on Base Sepolia. They are different contracts on different chains (same deployer and nonce).
+
+| Setup step | Chain | Tx |
+| --- | --- | --- |
+| fundReactive | Lasna | `0x6355e5c2f3701e8a1dad28b1348da39b514a132fa13a626c62cb95aca6430905` |
+| fundVault | Base Sepolia | `0xaa19551727f1a64c2b3ce6a96fc3e9ed592329a2fca0e53d45a8566b5279402c` |
+| setVault | Lasna | `0xcecc059f84284425ed1f53febc2e1f8a94e263c80fc212b39400413a935e0915` |
+| mint | Base Sepolia | `0x38999aa0c6afe52c7cfff41514ab452f98c44117eb1701dc7ebe9514a3b06ad4` |
+| approve | Base Sepolia | `0xa38499703c2e866359f4f8c7c0a2c592c66fef8aefa08a5ab0b079c20e26e04e` |
+| deposit | Base Sepolia | `0xeb7dfa7c50a19693a733c0155adc457542b61c9904ad6f4ad84dd38e89f5af9b` |
+
+### Harmless change is ignored (`ignore`)
+
+Operation `0xe3ad12c929b0c8aec0d322319df7dce79fd0bd4c91c21ff26490b21e25bf31e4`, delay 180 s.
+No cron subscription, no callback, shares unchanged after 60 s.
+
+| Time | Chain | Event | Tx |
+| --- | --- | --- | --- |
+| 17:19:32 | Lasna | Classified (harmless) | `0x5162511528e21d2b8dc103bd3502089bb50c1e47078d1e06441957479835fb25` |
+| 17:19:33 | Base | CallScheduled | `0x5b821553f616c20a080baa0fcee946961d121e80e72c1857c1a56e5417ecebc1` |
+
+### Dangerous change: exit before execution (`exit`)
+
+Operation `0xd15a21c36796506f25a5f4746e48a36d1e066e61d5378e6e10a08129ad02eb3a`, delay 180 s, executable from 17:26:30.
+**Funds fully out 51 s before the change could execute.**
+
+| Time | Chain | Event | Tx |
+| --- | --- | --- | --- |
+| 17:23:29 | Lasna | Classified (dangerous) | `0x6f7232e48e743c32364139cd87eda2761ed7a8a9a09b491eb4093565b6e69858` |
+| 17:23:29 | Lasna | Armed | `0x6f7232e48e743c32364139cd87eda2761ed7a8a9a09b491eb4093565b6e69858` |
+| 17:23:29 | Lasna | CronChanged (Cron10) | `0x6f7232e48e743c32364139cd87eda2761ed7a8a9a09b491eb4093565b6e69858` |
+| 17:23:30 | Base | CallScheduled | `0xc03e5d1587dcf1cff71676d47362971a0b371778d2d5170affc54d6dc8dfd951` |
+| 17:25:37 | Lasna | ExitSent | `0x80f5df78b81d6d8ad7bd4f7525abc5428e0c91511d84495688d67ae4588d16d7` |
+| 17:25:38 | Lasna | FundsOut | `0x61c604015c0c975aa26a79ce43f7ebff04de84d2b123572cc4e81f54948fd120` |
+| 17:25:38 | Lasna | CronChanged (off) | `0x61c604015c0c975aa26a79ce43f7ebff04de84d2b123572cc4e81f54948fd120` |
+| 17:25:39 | Base | Exited (no shares left) | `0xc1769b9be349a599b914822d0b19d04a66d600854320fb35b65573c2a030a87d` |
+
+### Deposit after an exit is withdrawn again, then the change is cancelled (`redeposit`)
+
+
+| Time | Chain | Event | Tx |
+| --- | --- | --- | --- |
+| 17:26:11 | Lasna | Armed | `0xea1a91a3fa8e6ff60fb0af0cc0d976ea21f765f0f615250c4f0796f6808adb37` |
+| 17:26:11 | Lasna | ExitSent | `0xea1a91a3fa8e6ff60fb0af0cc0d976ea21f765f0f615250c4f0796f6808adb37` |
+| 17:26:11 | Lasna | CronChanged (Cron10) | `0xea1a91a3fa8e6ff60fb0af0cc0d976ea21f765f0f615250c4f0796f6808adb37` |
+| 17:26:12 | Base | Deposited | `0x6bc3162b5d0ff52791f43b7a19a913a6c9f4ec087a866518546c947d1c36139c` |
+| 17:26:12 | Lasna | FundsOut | `0x515d25f40bb7662941f25be55b132865e2e3dc2558255ea6f644705733bb9965` |
+| 17:26:12 | Lasna | CronChanged (off) | `0x515d25f40bb7662941f25be55b132865e2e3dc2558255ea6f644705733bb9965` |
+| 17:26:13 | Base | Exited (no shares left) | `0xc2e638fd8a81b481daf8b957a0fed0c1ac354376eb7e6a6a0b04736a5cca30e0` |
+| 17:26:29 | Base | Cancelled | `0x263900d2deb0ca903aac1abc695229d44db2290eb942a34ef18c3a976c715af7` |
+| 17:26:29 | Lasna | StoodDown | `0x1de32cf69d57d8544788ce126f8687a51aeeda1e6b2ae9a23c8ef845ca65cb07` |
+
+### Cancelled change: stand down (`standdown`, not a clean run)
+
+A stalled earlier run of the script had also scheduled a dangerous operation (`0x8f12c7fe…`). The cancelled operation here stood down, and the guard then exited for the other one, which is correct behaviour but not a clean stand-down. The clean run is the next `standdown`.
+
+Operation `0x3c31730caeee60a46dad9acc6ec17357a51de440d2d14ab41da121fad2c9a5cc`, delay 180 s.
+
+| Time | Chain | Event | Tx |
+| --- | --- | --- | --- |
+| 18:01:15 | Base | CallScheduled | `0xb8a4dde4fd3b9139b0ee968c3a74eda27c97e9b43451f1dd9779ce6dbd919bff` |
+| 18:01:15 | Lasna | Classified (dangerous) | `0xaa79bd3dc3afc2b3fff9b8532a587a845c3430d1abc1ac42895c9f24a62c9cc8` |
+| 18:01:15 | Lasna | Armed | `0xaa79bd3dc3afc2b3fff9b8532a587a845c3430d1abc1ac42895c9f24a62c9cc8` |
+| 18:01:41 | Lasna | StoodDown | `0xd720b83959d0a3978c3ca4f0b50b1a780a4e4546b813a60b435a959e0f34f750` |
+| 18:01:42 | Base | Cancelled | `0x048b51faa9c943fbbae6ed0af1dee0ab82938785c29b9d99ea01d0209857ab44` |
+| 18:03:10 | Lasna | ExitSent | `0x40ea67fd56b2b289bc627749ddc5c7d47d30511acc2704e367d66165928b94df` |
+| 18:03:11 | Base | Exited (no shares left) | `0x8fdd689a6ad51014876b3ce3b6f3b8840d88153d0c3fe672a013cf503df27a45` |
+| 18:03:11 | Lasna | FundsOut | `0x92283dd35b7d324bb5bc05a89dbf6e0758b94dbe129dfa98387334af83007611` |
+| 18:03:11 | Lasna | CronChanged (off) | `0x92283dd35b7d324bb5bc05a89dbf6e0758b94dbe129dfa98387334af83007611` |
+
+### Cancelled change: stand down (`standdown`)
+
+Operation `0x3191bb7795d03db43d4defbc82375cc3e52a8c641a89890ae43868d1fef6e968`, delay 180 s.
+Shares still in the vault 150 s after the cancel, past the time the exit would have fired.
+
+| Time | Chain | Event | Tx |
+| --- | --- | --- | --- |
+| 18:08:02 | Base | CallScheduled | `0x3be7d1924eb3d830836bf956812db3153e4b883eaeb81ad08308bb4bdfd061b6` |
+| 18:08:02 | Lasna | Classified (dangerous) | `0xed11b9056239aecadb97b64c6a51bcbc89877a1863adfd88299a5e09618cf44d` |
+| 18:08:02 | Lasna | Armed | `0xed11b9056239aecadb97b64c6a51bcbc89877a1863adfd88299a5e09618cf44d` |
+| 18:08:02 | Lasna | CronChanged (Cron10) | `0xed11b9056239aecadb97b64c6a51bcbc89877a1863adfd88299a5e09618cf44d` |
+| 18:08:39 | Lasna | StoodDown | `0x5c0a31431fe1ecfef82ca7a487cc79083ecfb6099a1245e7b1a6cbc0610f5084` |
+| 18:08:39 | Lasna | CronChanged (off) | `0x5c0a31431fe1ecfef82ca7a487cc79083ecfb6099a1245e7b1a6cbc0610f5084` |
+| 18:08:41 | Base | Cancelled | `0x4ffde852b92aea463d8dfdb6f2db57f6fd440fcf38c631fcac1180659f7f2d21` |
+
+### Drill (`drill`)
+
+
+| Time | Chain | Event | Tx |
+| --- | --- | --- | --- |
+| 18:12:33 | Base | DrillRequested | `0xc4c640f170b567fecf83301aecc6235e71a98ddeaeba29e2d599edc3f70602fc` |
+| 18:12:34 | Base | DrillPassed | `0x349c68a2bcff61c0ca2f52b805197e36f5278d1de46ffc118d9f7b9631bc23a8` |
+
+### Long delay: Cron100, then Cron10 (`longdelay`)
+
+Operation `0xa2cf255bc12e9c406ee2270fa42a019ae8ec0b4a2c5cd73695c2e0daea637acc`, delay 420 s, executable from 18:19:54.
+**Funds fully out 51 s before the change could execute.**
+
+| Time | Chain | Event | Tx |
+| --- | --- | --- | --- |
+| 18:12:53 | Lasna | Classified (dangerous) | `0x224623c47ea5995b321535fc143d05ce714d9a35a5491d04b4f1bbbc3d95215b` |
+| 18:12:53 | Lasna | Armed | `0x224623c47ea5995b321535fc143d05ce714d9a35a5491d04b4f1bbbc3d95215b` |
+| 18:12:53 | Lasna | CronChanged (Cron100) | `0x224623c47ea5995b321535fc143d05ce714d9a35a5491d04b4f1bbbc3d95215b` |
+| 18:12:54 | Base | CallScheduled | `0xd6f4bb4f7356be355cee34f3898e5e02fb117212eb3217675fc9c93631e06359` |
+| 18:17:46 | Lasna | CronChanged (Cron10) | `0x9c94bc8965c0b5d6999288115ce3496627ed1465f83d5ebc2e8c58ff09711508` |
+| 18:19:01 | Lasna | ExitSent | `0xb1b8c3f2d2c0f527803e3fd0e3131775aef53ac111573674bac75a2f29abcf4f` |
+| 18:19:02 | Lasna | FundsOut | `0x1948b22808b14fec0be72654e2158bdd34fc0ad3be1613b9e2755dcf0521150c` |
+| 18:19:02 | Lasna | CronChanged (off) | `0x1948b22808b14fec0be72654e2158bdd34fc0ad3be1613b9e2755dcf0521150c` |
+| 18:19:03 | Base | Exited (no shares left) | `0x65c944c3057b34f226df941a517483247005900b7767de8f1bbe0ff9a53481de` |
+| 18:19:45 | Lasna | StoodDown | `0xeebfb7ca8a23ed074e9fdc5a48704e5612ba7ae1cfcffd0b93c0d129f5648a1d` |
+| 18:19:46 | Base | Cancelled | `0xf3cb2a054f5c44713eaa2f9100dd7aa86f04a8fd0e51ab2552cbf54697b3050f` |
+
+### Partial liquidity: exit what it can, retry the rest (`partial`)
+
+Operation `0xbdfb12e9d8b830906673aace6d14774c4fad6432fd6b56e930497b1773c8defb`, delay 300 s, executable from 18:27:03.
+**Funds fully out 17 s before the change could execute.**
+
+| Time | Chain | Event | Tx |
+| --- | --- | --- | --- |
+| 18:22:02 | Lasna | Classified (dangerous) | `0xa3fdccad7ebb1f114838f7a5931da8630c985586d810188951af974338e748d9` |
+| 18:22:02 | Lasna | Armed | `0xa3fdccad7ebb1f114838f7a5931da8630c985586d810188951af974338e748d9` |
+| 18:22:02 | Lasna | CronChanged (Cron100) | `0xa3fdccad7ebb1f114838f7a5931da8630c985586d810188951af974338e748d9` |
+| 18:22:03 | Base | CallScheduled | `0xe65091ff4a9c49f352989333eac61e92e3b54c5582cb701d9830431a4ec6fcd0` |
+| 18:24:55 | Lasna | CronChanged (Cron10) | `0x81754aed1ef661bd017ae8f38a679c075731ea8b9682881e85ac8b3aee629577` |
+| 18:26:12 | Lasna | ExitSent | `0x1b80b78b6e825b265357c0ae3e9256efe08ac1c163b9ed579ea69844c42ae796` |
+| 18:26:14 | Base | Exited (shares left) | `0x28af3cddbc4e82395550a92772474df879503b413fdc0d4013ef87f003f6728c` |
+| 18:26:45 | Lasna | ExitSent | `0x339427967646c2893aad8497e50d98b749a3cbbfcc93a73a1898e1e46aec4798` |
+| 18:26:46 | Base | Exited (no shares left) | `0xfb24ddd1b66b29625a1d5bdad4b5b84313e3d5c04a38cc476d42a5adfe7d7698` |
+| 18:26:46 | Lasna | FundsOut | `0xd236528bcf669270e1eab0577b41d24603120c4ea887a4ffcacf704367dfe2b8` |
+| 18:26:46 | Lasna | CronChanged (off) | `0xd236528bcf669270e1eab0577b41d24603120c4ea887a4ffcacf704367dfe2b8` |
+| 18:27:02 | Lasna | StoodDown | `0x71dc833d4cfb7dcc6bee2b26aff741161c0b603911b0e55886b71e3fc1d28b0c` |
+| 18:27:03 | Base | Cancelled | `0x3de7364287b3c163aaa359384d9999de21d9c22d5bb52bcb94086e0fda3abbdf` |
+
+Cost: the reactive contract's reserve went from 3 to 1.864 lREACT over setup and all runs above. The `exit` run, about 130 s on Cron10, used about 0.21 lREACT.
+
+Funding for these runs: 0.195 ETH bridged from Ethereum Sepolia through the official Base bridge, tx
+`0x28470daca776065eae49b2a6aa365898a21ba56fd713807ff08b10a679f62e8d`; 8 lREACT from the faucet, tx
+`0x635ea56527523652d36374d71c979ca96dcdfddb8429e2a0b054d6109d6e7c8a`.

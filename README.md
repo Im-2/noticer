@@ -9,8 +9,36 @@ Built for the Reactive Omni Buildathon. **Work in progress, testnets only.**
 
 - **Milestone 0 (done, live):** the loop between Base Sepolia and Reactive Lasna ran using the throwaway
   contracts in `m0/`. Addresses and hashes are in [EVIDENCE.md](EVIDENCE.md).
-- **Milestone 1 (done, local only):** the product contracts in `src/` and their tests. They are **not deployed**.
-- Not done yet: live scenarios, status page, demo video.
+- **Milestone 1 (done):** the product contracts in `src/` and their tests.
+- **Milestone 2 (done, live):** ignore, exit and stand down, plus deposit-after-exit, drill, long delay and partial
+  liquidity. Every transaction is in [EVIDENCE.md](EVIDENCE.md).
+- Not done yet: status page, demo video.
+
+## Live addresses (testnets)
+
+| Contract | Chain | Address |
+| --- | --- | --- |
+| TimelockController (OpenZeppelin) | Base Sepolia | `0x07F112d2922be726d998850581DB60515432ab0F` |
+| DemoToken | Base Sepolia | `0x019F9816C7e6eC74Bd6055CEa287b79BC40085B1` |
+| DemoProtocolVault (demo protocol) | Base Sepolia | `0x21B97903CA7227cD04A3069902B1c9b8aE6302Af` |
+| NoticerReactive | Lasna | `0xf46d84B5407DF0864d2b592c3d54E5A46FE43606` |
+| NoticerVault | Base Sepolia | `0x12f8043E3b7f310a63D4b99e3Cf4FAFD232202D4` |
+
+## Reproduce
+
+Needs Foundry, Node 20+, and a throwaway testnet key in `.env` (copy `.env.example`) with Base Sepolia ETH and
+lREACT. `deploy` funds the guard with 3 lREACT and 0.005 ETH. To deploy your own copy, first move
+`deployments/testnet.json` aside.
+
+```bash
+forge build
+node script/noticer.js deploy
+node script/noticer.js scenario ignore
+node script/noticer.js scenario exit
+node script/noticer.js scenario redeposit
+node script/noticer.js deposit
+node script/noticer.js scenario standdown
+```
 
 ## Contracts
 
