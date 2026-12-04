@@ -25,3 +25,6 @@ out-m0/
 
 # Local planning doc; README is the public documentation
 Noticer build spec.md
+
+# Local editor/agent config
+.claude/
