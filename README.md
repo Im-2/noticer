@@ -12,7 +12,8 @@ Built for the Reactive Omni Buildathon. **Work in progress, testnets only.**
 - **Milestone 1 (done):** the product contracts in `src/` and their tests.
 - **Milestone 2 (done, live):** ignore, exit and stand down, plus deposit-after-exit, drill, long delay and partial
   liquidity. Every transaction is in [EVIDENCE.md](EVIDENCE.md).
-- Not done yet: status page, demo video.
+- **Milestone 3 (built):** the status page in `web/`. Not yet deployed to Vercel.
+- Not done yet: demo video.
 
 ## Live addresses (testnets)
 
@@ -23,6 +24,22 @@ Built for the Reactive Omni Buildathon. **Work in progress, testnets only.**
 | DemoProtocolVault (demo protocol) | Base Sepolia | `0x21B97903CA7227cD04A3069902B1c9b8aE6302Af` |
 | NoticerReactive | Lasna | `0xf46d84B5407DF0864d2b592c3d54E5A46FE43606` |
 | NoticerVault | Base Sepolia | `0x12f8043E3b7f310a63D4b99e3Cf4FAFD232202D4` |
+
+## Status page
+
+A static Vite + React + viem app. No backend and no database: it reads both chains from the browser and plays no
+part in the automation. It reads events from the deploy block in chunks (halving the chunk when an RPC refuses a
+range) and caches them in the browser.
+
+```bash
+cd web && npm install && npm run dev
+```
+
+On Vercel: root directory `web`, build command `npm run build`, output `dist`. No variables are required. The
+optional public `VITE_` variables are listed in `web/.env.example`.
+
+Owner actions need a browser wallet holding the owner account; scheduling and cancelling need the timelock's
+proposer and canceller roles. Everyone else gets a read-only view.
 
 ## Reproduce
 
