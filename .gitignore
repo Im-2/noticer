@@ -28,3 +28,7 @@ Noticer build spec.md
 
 # Local editor/agent config
 .claude/
+
+# Local design references, not published
+ui/
+Noticer design brief.md
