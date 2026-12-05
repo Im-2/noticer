@@ -4,6 +4,7 @@ import { protocolAbi, timelockAbi, tokenAbi, vaultAbi } from "../abi";
 import { ADDR, addressUrl, base, txUrl } from "../config";
 import { useNoticer, type Pending, type Status } from "../data";
 import type { Entry } from "../logs";
+import Replay from "../Replay";
 import { Ext as Link, GITHUB, Reveal, Wordmark } from "../ui";
 import { useWallet, type Wallet } from "../wallet";
 import { amount, clock, describeCall, describeEvent, duration, percent, short } from "../words";
@@ -336,6 +337,7 @@ export default function Dashboard() {
           {notice.text} {notice.hash && <Link href={txUrl("base", notice.hash)}>View transaction</Link>}
         </p>
       )}
+      <Replay />
       <GuardStatus data={data} />
       <PendingChanges data={data} wallet={wallet} run={run} />
       <Rules data={data} />
