@@ -208,3 +208,28 @@ Cost: the reactive contract's reserve went from 3 to 1.864 lREACT over setup and
 Funding for these runs: 0.195 ETH bridged from Ethereum Sepolia through the official Base bridge, tx
 `0x28470daca776065eae49b2a6aa365898a21ba56fd713807ff08b10a679f62e8d`; 8 lREACT from the faucet, tx
 `0x635ea56527523652d36374d71c979ca96dcdfddb8429e2a0b054d6109d6e7c8a`.
+
+## Public sandbox (5 December 2026)
+
+A second copy of the contracts for visitors, owned by `DemoSandbox` (see [deployments/sandbox.json](deployments/sandbox.json)).
+Times are UTC.
+
+| Contract | Chain | Address | Deploy tx |
+| --- | --- | --- | --- |
+| DemoSandbox | Base Sepolia | `0x55692FEf383568A54a11001ffa03De0B1b61437b` | `0x2a0ce881d6bdb8c3f02afdaac507e49e00b553115d8b4ad7089804e6b42ba7f7` |
+| DemoToken | Base Sepolia | `0xD1f57490aBDBd594aa4021eba2b7E045C5416a6B` | `0x5fcc091231d9c41d406d6a5e28a815b9a97eee39959a622d90c47ae5e6900016` |
+| TimelockController | Base Sepolia | `0x71fa0d586fb7B8105c4b8Eba6d141F9D479299Be` | `0xf49db05c23ff7e3903d8e52f5e08389a8930ae8fd32a609d41ff32997d8d96db` |
+| DemoProtocolVault | Base Sepolia | `0x882654C67fD1565de1d929DbA45175Ead21Ae29D` | `0xc8e0f01ed811d8f2f277e193af330c921ccb062e2181b5ffd93327144cff6b06` |
+| NoticerReactive | Lasna | `0x62338c31655F4E4636C86AA1d0a5c885c70b7D73` | `0xf6e3d91f7ff290eb78cefd0aa83e046c51664b43b1b8b2e3700a860d275412d2` |
+| NoticerVault | Base Sepolia | `0xe2563a71159Ef8AEb90Bd936C97Eb69C67Cf2DbF` | `0xe4cc0a4fd57d458699a5d2b2dcd4f3e89443bd3a549c39168c87c60d224c0adb` |
+
+Dangerous runs, started by calling `startDangerous()` from the project's test wallet:
+
+| Run | Started | Start tx (Base) | Exit tx (Base) | Funds out before the change could execute |
+| --- | --- | --- | --- | --- |
+| 1 | 11:20:11 | `0x5d288a275b31d736c0160f5116896e4d47f95c12865a473f6fd1990aea4f9d26` | `0x51135a3f5c27e238e4769059fda4d486e022f6dbdb16a78af7dd6d947a9d2d33` | 54 s |
+| 2 | 11:28:12 | `0xc33169a854f48ed8409a5e893effcd9756fdfcd1c1085a2cfeaa243181c69de6` | `0x6a165f7341d73b79d0eb684230a70aff6ec0ebe99d3e1f3c95aedcf14e382d16` | 49 s |
+
+Run 2 began with the funds already out: it cancelled run 1's change, refilled the vault, re-armed the guard and
+exited again. The guard's reserve went from 6 to 5.55 lREACT over the two runs.
+

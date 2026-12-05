@@ -27,6 +27,25 @@ Built for the Reactive Omni Buildathon. **Work in progress, testnets only.**
 | NoticerReactive | Lasna | `0xf46d84B5407DF0864d2b592c3d54E5A46FE43606` |
 | NoticerVault | Base Sepolia | `0x12f8043E3b7f310a63D4b99e3Cf4FAFD232202D4` |
 
+## Try it live (public sandbox)
+
+Anyone can try the guard from [the dashboard](https://noticer-ecru.vercel.app/app). `src/DemoSandbox.sol` is demo
+only: it owns a second `NoticerVault` and is the only proposer and canceller of that copy's timelock. Any wallet can
+call `startHarmless()`, `startDangerous()` or `cancel()`, and nothing else. A start cancels the previous change,
+refills the vault with free demo tokens and announces the new one, with a 5 minute cooldown. Addresses are in
+[deployments/sandbox.json](deployments/sandbox.json).
+
+Limits: anyone can cancel anyone's run, and repeated runs use up the guard's fuel (about 0.22 lREACT per dangerous
+run). The page switches new runs off when fuel is low. The original deployment above is separate and unaffected.
+
+```bash
+node script/noticer.js sandbox
+```
+
+```bash
+node script/noticer.js sandbox-run dangerous
+```
+
 ## Web app
 
 A static Vite + React + viem app: a landing page at `/` and a dashboard at `/app`. No backend and no database: the
