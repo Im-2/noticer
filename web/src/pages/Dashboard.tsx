@@ -32,7 +32,7 @@ function Stat({ label, value, note, tone }: { label: string; value: ReactNode; n
 
 type Mood = { title: string; detail: string; tone: "good" | "warn" | "bad"; art: "calm" | "alert" };
 
-function mood(s: Status, pending: Pending[] | null, now: number): Mood {
+function mood(s: Status, now: number): Mood {
   const m = (title: string, detail: string, tone: Mood["tone"]): Mood =>
     ({ title, detail, tone, art: tone === "good" ? "calm" : "alert" });
   if (s.reactiveDebt > 0n || s.vaultDebt > 0n) return m("Out of fuel", "The guard has stopped until its debt is paid.", "bad");
@@ -42,12 +42,22 @@ function mood(s: Status, pending: Pending[] | null, now: number): Mood {
       : m("Nothing deposited", "There is nothing to guard yet.", "good");
   }
   if (s.emergency) return m("Exiting", "A dangerous change executed first. The guard keeps asking until the funds are out.", "bad");
-  // until the history is read, we do not know whether a change is pending
-  if (pending === null) return m("Checking…", "Funds are inside. Reading the timelock's history for pending changes.", "good");
-  const armed = pending.filter((p) => p.exitAt !== null);
-  if (armed.some((p) => p.exitAt! <= now)) return m("Exiting", "The exit is due. The guard is moving the funds out.", "warn");
-  if (armed.length) return m("Change pending", "A dangerous change is waiting. The funds leave before it can execute.", "warn");
+  if (s.armed.some((at) => at <= now)) return m("Exiting", "The exit is due. The guard is moving the funds out.", "warn");
+  if (s.armed.length) return m("Change pending", "A dangerous change is waiting. The funds leave before it can execute.", "warn");
   return m("Guarding", "Funds are inside and no dangerous change is waiting.", "good");
+}
+
+const STAGES = ["Funds guarded", "Change pending", "Exiting", "Funds returned"];
+
+function StateFlow({ title }: { title: string }) {
+  const at = ["Guarding", "Change pending", "Exiting", "Funds returned"].indexOf(title);
+  return (
+    <ol className="states" aria-label="Where the guard is now">
+      {STAGES.map((name, i) => (
+        <li key={name} className={i === at ? "now" : ""} aria-current={i === at ? "step" : undefined}>{name}</li>
+      ))}
+    </ol>
+  );
 }
 
 const ART_ALT = {
@@ -67,14 +77,14 @@ function GuardStatus({ data }: { data: Data }) {
         ) : (
           <>
             <h1 className="status-title">Reading both chains…</h1>
-            <p className="muted">The first load can take around 20 seconds.</p>
+            <p className="muted">This takes a few seconds.</p>
             <div className="stats">{[0, 1, 2, 3].map((i) => <div key={i} className="skeleton" />)}</div>
           </>
         )}
       </section>
     );
   }
-  const head = mood(s, data.pending, now);
+  const head = mood(s, now);
   const drill = ["Never run", "Waiting for the answer", "Passed", "FAILED: no answer in time"][s.drillStatus];
   return (
     <Reveal as="section" className="panel">
@@ -86,6 +96,7 @@ function GuardStatus({ data }: { data: Data }) {
         </div>
         <img src={`/art/status-${head.art}.svg`} width="240" height="190" alt={ART_ALT[head.art]} />
       </div>
+      <StateFlow title={head.title} />
       <div className="stats">
         <Stat label="Funds inside the guarded vault" value={`${amount(s.assets)} DEMO`}
           note={s.shares > 0n && s.maxRedeem < s.shares ? "Only part can be withdrawn right now (low liquidity)" : "Can only ever go back to the owner"} />
@@ -132,7 +143,7 @@ function Rules({ data }: { data: Data }) {
 function Progress({ data }: { data: Data }) {
   return (
     <div className="progress" role="status">
-      <p className="muted">Reading history in chunks. A first visit takes a while; later visits are faster.</p>
+      <p className="muted">Checking for newer events. What is shown may be a little behind until this finishes.</p>
       {([["Base Sepolia", data.progress.base], ["Lasna", data.progress.lasna]] as const).map(([name, f]) => (
         <div key={name}>
           <span>{name}</span>
@@ -154,6 +165,7 @@ function PendingChanges({ data, wallet, run }: { data: Data; wallet: Wallet; run
   return (
     <Reveal as="section" className="panel">
       <div className="section-head"><h2>Pending changes</h2></div>
+      {pending !== null && (data.progress.base < 1 || data.progress.lasna < 1) && <Progress data={data} />}
       {pending === null ? (
         data.errors.history ? <p className="error">Could not read the history yet. Retrying.</p> : <Progress data={data} />
       ) : pending.length === 0 ? (
@@ -326,6 +338,7 @@ export default function Dashboard() {
           </div>
           <a className="btn small" href="/">About</a>
         </nav>
+        <h1 className="intro">This is the live guard on a testnet demo deposit. Start by pressing Play to watch a real rescue.</h1>
         <p className="small">
           Testnets only (Base Sepolia and Reactive Lasna). This page only reads and signs; the automation runs on Reactive without it.
           {age !== null && ` Status read ${duration(age)} ago.`}

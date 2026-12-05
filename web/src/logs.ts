@@ -35,7 +35,8 @@ const SOURCES: Source[] = [
   { key: "lasna", client: reactive as PublicClient, from: DEPLOY_BLOCK.lasna, filters: [{ address: ADDR.reactive }] },
 ];
 
-type Cache = { to: string; entries: Entry[] };
+export type Cache = { to: string; entries: Entry[] };
+export type Seed = Partial<Record<"base" | "lasna", Cache>>;
 const cacheKey = (s: Source) => `noticer:v2:${s.key}:${ADDR.vault}:${ADDR.reactive}`;
 const load = (s: Source): Cache | null => {
   try {
@@ -97,30 +98,43 @@ const merge = (a: Entry[], b: Entry[]) => {
 };
 
 /**
- * Reads events from the deploy block in small chunks. The chunk size is halved whenever the RPC refuses a range,
- * so it also works against endpoints that allow only a few hundred blocks. Progress is cached in the browser.
+ * Reads events after what is already known (this browser's cache or the shipped snapshot, whichever is further),
+ * several chunks at a time. The chunk size is halved whenever the RPC refuses a range, so it also works against
+ * endpoints that allow only a few hundred blocks.
  */
-export async function scan(onProgress: (key: "base" | "lasna", entries: Entry[], fraction: number) => void) {
+export async function scan(
+  onProgress: (key: "base" | "lasna", entries: Entry[], fraction: number) => void,
+  seed: Seed,
+) {
+  const PARALLEL = 4;
   await Promise.all(
     SOURCES.map(async (s) => {
       const cached = load(s);
-      let entries = cached?.entries ?? [];
+      const shipped = seed[s.key];
+      const known = cached && (!shipped || BigInt(cached.to) >= BigInt(shipped.to)) ? cached : shipped;
+      let entries = merge(shipped?.entries ?? [], cached?.entries ?? []);
       // re-read a few blocks behind the last position in case the RPC was lagging
-      let from = cached ? BigInt(cached.to) - 100n : s.from;
+      let from = known ? BigInt(known.to) - 100n : s.from;
       if (from < s.from) from = s.from;
       const start = from;
       const head = await s.client.getBlockNumber({ cacheTime: 0 });
-      let size = 5000n;
+      let size = 10_000n;
       onProgress(s.key, entries, 0);
       while (from <= head) {
-        const to = from + size - 1n > head ? head : from + size - 1n;
+        const ranges: [bigint, bigint][] = [];
+        for (let a = from; a <= head && ranges.length < PARALLEL; a += size) {
+          ranges.push([a, a + size - 1n > head ? head : a + size - 1n]);
+        }
+        let found: Entry[][];
         try {
-          entries = merge(entries, await chunk(s, from, to));
+          found = await Promise.all(ranges.map(([a, b]) => chunk(s, a, b)));
         } catch (error) {
           if (size <= 100n) throw error;
           size /= 2n;
           continue;
         }
+        const to = ranges[ranges.length - 1][1];
+        entries = merge(entries, found.flat());
         from = to + 1n;
         save(s, { to: to.toString(), entries });
         onProgress(s.key, entries, Number(to - start + 1n) / Number(head - start + 1n));

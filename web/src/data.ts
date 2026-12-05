@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { toFunctionSelector, type Hex } from "viem";
 import { protocolAbi, reactiveAbi, serviceAbi, timelockAbi, tokenAbi, vaultAbi } from "./abi";
 import { ADDR, base, reactive } from "./config";
-import { scan, type Entry } from "./logs";
+import { scan, type Entry, type Seed } from "./logs";
+import snapshot from "./snapshot.json";
+
+const SEED = snapshot as unknown as Required<Seed>;
+const SEEDED = [...SEED.base.entries, ...SEED.lasna.entries];
 
 const guard = { address: ADDR.reactive, abi: reactiveAbi } as const;
 const vault = { address: ADDR.vault, abi: vaultAbi } as const;
@@ -36,8 +40,16 @@ export async function readStatus() {
     l({ address: ADDR.system, abi: serviceAbi, functionName: "reserves", args: [ADDR.reactive] }),
     l({ address: ADDR.system, abi: serviceAbi, functionName: "debt", args: [ADDR.reactive] }),
   ]);
+  // what the guard has armed right now, so the headline never waits for the history
+  const [timed, overflow] = await Promise.all([
+    l({ ...guard, functionName: "timedOps" }),
+    l({ ...guard, functionName: "overflowOps" }),
+  ]);
+  const armed = await Promise.all(
+    [...timed, ...overflow].map(async (id) => Number((await l({ ...guard, functionName: "ops", args: [id] }))[3])),
+  );
   return {
-    owner, shares, maxRedeem, assets, ownerTokens, vaultReserve, vaultDebt,
+    armed, owner, shares, maxRedeem, assets, ownerTokens, vaultReserve, vaultDebt,
     drillNonce, drillStatus, lastDrill: Number(lastDrill),
     rule: { listed: rule[0], hasCeiling: rule[1], ceiling: rule[2] },
     margin: Number(margin), nearWindow: Number(nearWindow), fundsOut, emergency, cronTopic, reactiveReserve, reactiveDebt,
@@ -86,11 +98,11 @@ export async function readPending(entries: Entry[]): Promise<Pending[]> {
 export function useNoticer() {
   const [status, setStatus] = useState<Status | null>(null);
   const [pending, setPending] = useState<Pending[] | null>(null);
-  const [entries, setEntries] = useState<Entry[]>([]);
+  const [entries, setEntries] = useState<Entry[]>(SEEDED);
   const [progress, setProgress] = useState({ base: 0, lasna: 0 });
   const [errors, setErrors] = useState<{ status?: string; history?: string }>({});
   const [updatedAt, setUpdatedAt] = useState(0);
-  const parts = useRef<{ base: Entry[]; lasna: Entry[] }>({ base: [], lasna: [] });
+  const parts = useRef<{ base: Entry[]; lasna: Entry[] }>({ base: SEED.base.entries, lasna: SEED.lasna.entries });
   const refresh = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -99,6 +111,12 @@ export function useNoticer() {
     let running = false;
     let caughtUp = false;
     const message = (e: unknown) => (e instanceof Error ? e.message.split("\n")[0] : String(e));
+
+    // show the snapshot's pending changes at once; the scan below brings them up to date
+    readPending(SEED.base.entries).then(
+      (list) => !stopped && !caughtUp && setPending(list),
+      () => {},
+    );
 
     const tick = async () => {
       if (running) return;
@@ -120,7 +138,7 @@ export function useNoticer() {
             parts.current[key] = found;
             setEntries([...parts.current.base, ...parts.current.lasna]);
             if (!caughtUp) setProgress((p) => ({ ...p, [key]: fraction }));
-          });
+          }, SEED);
           // pending changes are only trustworthy once the whole history has been read
           const list = await readPending(parts.current.base);
           if (stopped) return;

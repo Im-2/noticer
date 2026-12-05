@@ -36,6 +36,8 @@ export const reactiveAbi = parseAbi([
   "event FundsOut(bytes32 indexed id)",
   "event CronChanged(uint256 topic)",
   "function margin() view returns (uint256)",
+  "function timedOps() view returns (bytes32[])",
+  "function overflowOps() view returns (bytes32[])",
   "function nearWindow() view returns (uint256)",
   "function fundsOut() view returns (bool)",
   "function emergency() view returns (bool)",

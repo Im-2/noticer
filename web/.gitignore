@@ -1,3 +1,4 @@
 .vercel
 .env*
 !.env.example
+scripts/.snapshot-bundle.mjs

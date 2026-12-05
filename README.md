@@ -38,7 +38,8 @@ cd web && npm install && npm run dev
 ```
 
 Deployed on Vercel from inside `web/` with `vercel --prod` (build `npm run build`, output `dist`). Pushing to GitHub
-does not redeploy. No variables are required. The
+does not redeploy. No variables are required. `npm run snapshot` refreshes the shipped event history
+(`web/src/snapshot.json`); the page reads only newer blocks after it. The
 optional public `VITE_` variables are listed in `web/.env.example`. `web/vercel.json` makes `/app` load directly.
 
 The illustrations in `web/public/art/` are original, hand-written SVG. The font is Outfit, self-hosted.
