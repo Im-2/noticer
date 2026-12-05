@@ -216,3 +216,8 @@ input { font: inherit; width: 130px; border-radius: 999px; border: 1.5px solid v
   .states { grid-template-columns: minmax(0, 1fr); }
   .states li + li::before { content: "↓"; left: 50%; top: -9px; transform: translate(-50%, -50%); font-size: .8rem; }
 }
+.sandbox-now { font-size: 1.15rem; font-weight: 550; margin: 14px 0 4px; }
+.setup-title { margin: 22px 0 8px; }
+.setup { padding-left: 20px; margin: 0; }
+.setup li { margin-bottom: 8px; }
+.tab:disabled { opacity: .45; cursor: not-allowed; }

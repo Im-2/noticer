@@ -5,6 +5,7 @@ import { ADDR, addressUrl, base, txUrl } from "../config";
 import { useNoticer, type Pending, type Status } from "../data";
 import type { Entry } from "../logs";
 import Replay from "../Replay";
+import TryIt from "../TryIt";
 import { Ext as Link, GITHUB, Reveal, Wordmark } from "../ui";
 import { useWallet, type Wallet } from "../wallet";
 import { amount, clock, describeCall, describeEvent, duration, percent, short } from "../words";
@@ -338,7 +339,7 @@ export default function Dashboard() {
           </div>
           <a className="btn small" href="/">About</a>
         </nav>
-        <h1 className="intro">This is the live guard on a testnet demo deposit. Start by pressing Play to watch a real rescue.</h1>
+        <h1 className="intro">Watch Noticer rescue a testnet demo deposit: press Play for a recorded run, then try one yourself.</h1>
         <p className="small">
           Testnets only (Base Sepolia and Reactive Lasna). This page only reads and signs; the automation runs on Reactive without it.
           {age !== null && ` Status read ${duration(age)} ago.`}
@@ -351,6 +352,11 @@ export default function Dashboard() {
         </p>
       )}
       <Replay />
+      <TryIt wallet={wallet} />
+      <header className="dash-head">
+        <h2>The owner's own guard</h2>
+        <p className="small">Everything below is the original deployment, which only its owner can operate.</p>
+      </header>
       <GuardStatus data={data} />
       <PendingChanges data={data} wallet={wallet} run={run} />
       <Rules data={data} />

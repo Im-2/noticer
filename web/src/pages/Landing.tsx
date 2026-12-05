@@ -7,7 +7,7 @@ const LASNA_TX = "https://lasna.reactscan.net/tx/";
 const STATS = [
   { value: "3 s", label: "from an event to the callback it triggered (one measured run)" },
   { value: "51 s", label: "to spare: funds were out before the change could execute" },
-  { value: "30", label: "local contract tests passing" },
+  { value: "39", label: "local contract tests passing" },
   { value: "7", label: "different scenarios run live on testnet" },
 ];
 
