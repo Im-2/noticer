@@ -35,6 +35,80 @@ const LIMITS = [
   "This is a testnet demo against a demo protocol. It is unaudited. Do not use it with real money.",
 ];
 
+const FLOW = [
+  { chain: "base", where: "Base Sepolia", name: "Timelock", text: "Holds the admin change until its delay has passed.", arrow: "announces the change" },
+  { chain: "lasna", where: "Reactive Lasna", name: "Guard", text: "Judges it and times the exit.", arrow: "sends a callback" },
+  { chain: "base", where: "Base Sepolia", name: "Guarded vault", text: "Withdraws from the protocol, to the owner only.", arrow: "" },
+];
+
+function Explain() {
+  return (
+    <>
+      <Reveal as="section" className="panel slab prose">
+        <h2 className="section-title">The problem</h2>
+        <p>
+          Many protocols put admin changes behind a <b>timelock</b>: a contract that announces a change on chain and
+          only lets it run after a set delay. That delay is your chance to leave. But the announcement is a log on a
+          blockchain. If you are asleep, away or just not watching, the delay runs out, the change takes effect and
+          your deposit is still inside.
+        </p>
+        <h3>Who it is for</h3>
+        <p>
+          Someone with a deposit in an ERC-4626 vault whose admin changes go through an OpenZeppelin timelock, who
+          cannot watch it around the clock. Each guarded vault serves one owner, and only what was deposited through
+          it is protected. Today it is a testnet demo, not something to use with real money.
+        </p>
+      </Reveal>
+
+      <Reveal as="section" className="panel slab">
+        <h2 className="section-title">Across two chains</h2>
+        <ol className="flow">
+          {FLOW.map((node) => (
+            <li key={node.name}>
+              <div className="flow-node">
+                <span className={`tag ${node.chain}`}>{node.where}</span>
+                <h3>{node.name}</h3>
+                <p>{node.text}</p>
+              </div>
+              {node.arrow && <span className="flow-arrow">{node.arrow}</span>}
+            </li>
+          ))}
+        </ol>
+        <p className="muted flow-note">The vault's exit event goes back to the guard, which keeps asking until nothing is left inside.</p>
+      </Reveal>
+
+      <Reveal as="section" className="panel slab">
+        <h2 className="section-title">Why Reactive</h2>
+        <div className="compare">
+          <div className="card">
+            <h3>With a script</h3>
+            <p>A computer has to stay on and keep listening. It needs its own key that is allowed to act, its own timer and its own retries. If it stops, nothing happens and you may not notice.</p>
+          </div>
+          <div className="card">
+            <h3>With a reactive contract</h3>
+            <p>The guard subscribes to the timelock's events, runs its countdown on an on-chain timer and sends the callback itself. We run no bot and no server. It does need fuel on both chains, and stops without it.</p>
+          </div>
+        </div>
+      </Reveal>
+
+      <Reveal as="section" className="panel slab">
+        <h2 className="section-title">What it decides</h2>
+        <div className="compare">
+          <div className="card">
+            <span className="tag good">Ignored</span>
+            <p>Only calls on the owner's allow list, sending no ETH and within the listed limit. In this demo that is one rule: setting the protocol fee to 1.00% or less.</p>
+          </div>
+          <div className="card">
+            <span className="tag bad">Triggers an exit</span>
+            <p>Everything else: a higher fee, a new price oracle, any call it does not recognise, any call that sends ETH. The funds start leaving 60 seconds before the change can execute.</p>
+          </div>
+        </div>
+        <p className="muted flow-note">If the change is cancelled first, the guard stands down. If it somehow executes first, the guard still tries to get the funds out.</p>
+      </Reveal>
+    </>
+  );
+}
+
 function Hero() {
   return (
     <header className="hero">
@@ -81,6 +155,8 @@ export default function Landing() {
           </Reveal>
         ))}
       </section>
+
+      <Explain />
 
       <Reveal as="section" className="panel slab">
         <h2 id="how" className="section-title">How it works</h2>

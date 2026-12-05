@@ -186,3 +186,23 @@ input { font: inherit; width: 130px; border-radius: 999px; border: 1.5px solid v
 .replay-card { margin-bottom: 14px; min-height: 170px; animation: rise .35s ease both; overflow-wrap: anywhere; }
 .replay-card h3 { margin-top: 10px; }
 @media (max-width: 600px) { .track .name { display: none; } }
+
+/* ---- explanations ---- */
+.prose p { max-width: 44em; margin: 0 auto 18px; }
+.prose h3 { text-align: center; margin: 26px 0 10px; }
+.flow { list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; }
+.flow li { display: flex; align-items: center; flex: 1; min-width: 0; }
+.flow li:last-child { flex: .65; }
+.flow-node { flex: 1; align-self: stretch; background: var(--paper); border: 2px solid var(--ink); border-radius: 24px; padding: 18px; }
+.flow-node h3 { margin: 10px 0 4px; }
+.flow-node p { margin: 0; }
+.flow-arrow { width: 108px; flex: none; text-align: center; font-size: .82rem; color: var(--body); padding: 0 6px; }
+.flow-arrow::after { content: "→"; display: block; font-size: 1.8rem; color: var(--teal-deep); line-height: 1; }
+.flow-note { text-align: center; max-width: 44em; margin: 18px auto 0; }
+.compare { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 800px) {
+  .flow, .flow li { flex-direction: column; align-items: stretch; }
+  .flow-arrow { width: auto; padding: 8px 0; }
+  .flow-arrow::after { content: "↓"; }
+  .compare { grid-template-columns: minmax(0, 1fr); }
+}
