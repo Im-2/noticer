@@ -1,6 +1,7 @@
 # Evidence
 
-All testnet. Times are UTC on 4 December 2026, taken from block timestamps. Everything below was run live.
+All testnet. Times are UTC, taken from block timestamps, on 4 December 2026 unless a section says otherwise.
+Everything below was run live.
 
 Wallet: `0x621e453693Ff446db142A31cF28BD54378166F07`
 
