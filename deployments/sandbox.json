@@ -1,0 +1,39 @@
+{
+  "contracts": {
+    "sandbox": {
+      "address": "0x55692FEf383568A54a11001ffa03De0B1b61437b",
+      "tx": "0x2a0ce881d6bdb8c3f02afdaac507e49e00b553115d8b4ad7089804e6b42ba7f7"
+    },
+    "token": {
+      "address": "0xD1f57490aBDBd594aa4021eba2b7E045C5416a6B",
+      "tx": "0x5fcc091231d9c41d406d6a5e28a815b9a97eee39959a622d90c47ae5e6900016"
+    },
+    "timelock": {
+      "address": "0x71fa0d586fb7B8105c4b8Eba6d141F9D479299Be",
+      "tx": "0xf49db05c23ff7e3903d8e52f5e08389a8930ae8fd32a609d41ff32997d8d96db"
+    },
+    "protocol": {
+      "address": "0x882654C67fD1565de1d929DbA45175Ead21Ae29D",
+      "tx": "0xc8e0f01ed811d8f2f277e193af330c921ccb062e2181b5ffd93327144cff6b06"
+    },
+    "reactive": {
+      "address": "0x62338c31655F4E4636C86AA1d0a5c885c70b7D73",
+      "tx": "0xf6e3d91f7ff290eb78cefd0aa83e046c51664b43b1b8b2e3700a860d275412d2"
+    },
+    "vault": {
+      "address": "0xe2563a71159Ef8AEb90Bd936C97Eb69C67Cf2DbF",
+      "tx": "0xe4cc0a4fd57d458699a5d2b2dcd4f3e89443bd3a549c39168c87c60d224c0adb"
+    }
+  },
+  "setup": {
+    "faucet": "0x79cfbee42507286f9d50c070e54b7e15834f63ff67970c7eb31f94b161a397fe",
+    "fundReactive": "0xf12fbb1adff55c1283aebb068de68ec0421c966a43c7264cfcce68eae765d067",
+    "fundVault": "0x050b9b826c19470129e24dc3180193febbe2e274b4a232da51dd892e1ad8e6e8",
+    "setVault": "0xc5e40cb973a2d7f6cf85af3ab179f84431814409e3b125af5ef80a7d7affb957",
+    "init": "0x130d556432667447e53c56467e99819e7dcea44c9b42f4ac1373bea5483fcb23"
+  },
+  "blocks": {
+    "base": 67738379,
+    "lasna": 10009014
+  }
+}

@@ -4,6 +4,8 @@
 //   node script/noticer.js deploy | status
 //   node script/noticer.js scenario ignore|exit|redeposit|standdown|longdelay|partial|drill
 //   node script/noticer.js cancel <opId> | deposit | withdraw
+//   node script/noticer.js sandbox     (deploys the public try-it copy)
+//   node script/noticer.js sandbox-run dangerous|harmless|cancel
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
@@ -93,6 +95,64 @@ async function deploy() {
   once("mint", () => send(BASE, token, "mint(address,uint256)", [ME, "1000000000000000000000"]));
   once("approve", () => send(BASE, token, "approve(address,uint256)", [vault, "115792089237316195423570985008687907853269984665640564039457584007913129639935"]));
   once("deposit", () => send(BASE, vault, "deposit(uint256)", ["1000000000000000000000"]));
+}
+
+// The public sandbox: the same contracts again, owned by DemoSandbox so any wallet can try a run.
+const SANDBOX_FILE = "deployments/sandbox.json";
+async function sandbox() {
+  const d = fs.existsSync(SANDBOX_FILE) ? JSON.parse(fs.readFileSync(SANDBOX_FILE)) : { contracts: {}, setup: {} };
+  const keep = () => fs.writeFileSync(SANDBOX_FILE, JSON.stringify(d, null, 2) + String.fromCharCode(10));
+  const step = (key, url, fn) => {
+    if (!d.contracts[key]) { const c = fn(); d.contracts[key] = c; keep(); }
+    return d.contracts[key].address;
+  };
+  const once = (key, fn) => { if (!d.setup[key]) { d.setup[key] = fn().hash; keep(); console.log(key, d.setup[key]); } };
+  d.blocks ??= { base: await blockNumber(BASE), lasna: await blockNumber(LASNA) };
+  keep();
+  once("faucet", () => send(BASE, "0x2afaFD298b23b62760711756088F75B7409f5967", "request(address)", [ME], "0.03ether"));
+  const box = step("sandbox", BASE, () => create(BASE, "src/DemoSandbox.sol:DemoSandbox"));
+  const token = step("token", BASE, () => create(BASE, "src/DemoProtocolVault.sol:DemoToken"));
+  const timelock = step("timelock", BASE, () => create(BASE,
+    "lib/openzeppelin-contracts/contracts/governance/TimelockController.sol:TimelockController",
+    ["60", `[${box}]`, "[]", "0x0000000000000000000000000000000000000000"]));
+  const protocol = step("protocol", BASE, () => create(BASE, "src/DemoProtocolVault.sol:DemoProtocolVault", [token, timelock]));
+  const rule = `[(${protocol},${cast("sig", "setFee(uint256)")},true,100)]`;
+  const reactive = step("reactive", LASNA, () => create(LASNA, "src/NoticerReactive.sol:NoticerReactive",
+    ["84532", timelock, "60", "150", rule]));
+  const vault = step("vault", BASE, () => create(BASE, "src/NoticerVault.sol:NoticerVault", [PROXY, reactive, box, timelock, protocol]));
+  const have = BigInt(await rpc(LASNA, "eth_getBalance", [ME, "latest"]));
+  if (!d.setup.fundReactive && have < 6500000000000000000n) throw new Error("lREACT not arrived yet: run again in a minute");
+  once("fundReactive", () => send(LASNA, SYSTEM, "depositTo(address)", [reactive], "6ether"));
+  once("fundVault", () => send(BASE, PROXY, "depositTo(address)", [vault], "0.005ether"));
+  once("setVault", () => send(LASNA, reactive, "setVault(address)", [vault]));
+  once("init", () => send(BASE, box, "init(address)", [vault]));
+  console.log("sandbox ready", JSON.stringify(d.blocks));
+}
+
+// One live sandbox run: start, then watch until the funds are out (dangerous) or confirm they stay (harmless).
+async function sandboxRun(kind) {
+  const c = JSON.parse(fs.readFileSync(SANDBOX_FILE)).contracts;
+  const box = c.sandbox.address, v = c.vault.address;
+  const n = async (...a) => (await read(...a))[0];
+  const look = async () => ({
+    shares: await n(BASE, c.protocol.address, "balanceOf(address)(uint256)", v),
+    fundsOut: await n(LASNA, c.reactive.address, "fundsOut()(bool)"),
+    cron: await n(LASNA, c.reactive.address, "cronTopic()(uint256)"),
+    lreact: Number(await n(LASNA, SYSTEM, "reserves(address)(uint256)", c.reactive.address)) / 1e18,
+  });
+  console.log("before", JSON.stringify(await look()));
+  const sig = { dangerous: "startDangerous()", harmless: "startHarmless()", cancel: "cancel()" }[kind];
+  if (!sig) throw new Error("dangerous | harmless | cancel");
+  const tx = send(BASE, box, sig);
+  const t0 = Date.now();
+  console.log(kind, "tx", tx.hash);
+  for (let i = 0; i < 26; i++) {
+    await sleep(10);
+    const s = await look();
+    console.log(`+${Math.round((Date.now() - t0) / 1000)}s`, JSON.stringify(s));
+    if (kind === "dangerous" && s.shares === "0" && s.fundsOut === "true") break;
+    if (kind !== "dangerous" && i >= 3) break;
+  }
 }
 
 const addr = (k) => state.contracts[k].address;
@@ -249,6 +309,8 @@ async function scenario(name) {
 (async () => {
   const [cmd, arg] = process.argv.slice(2);
   if (cmd === "deploy") await deploy();
+  else if (cmd === "sandbox") await sandbox();
+  else if (cmd === "sandbox-run") await sandboxRun(arg);
   else if (cmd === "status") console.log(await snapshot());
   else if (cmd === "scenario") await scenario(arg);
   else if (cmd === "cancel") console.log(cancel(arg));
