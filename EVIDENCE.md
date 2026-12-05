@@ -233,3 +233,24 @@ Dangerous runs, started by calling `startDangerous()` from the project's test wa
 Run 2 began with the funds already out: it cancelled run 1's change, refilled the vault, re-armed the guard and
 exited again. The guard's reserve went from 6 to 5.55 lREACT over the two runs.
 
+## Demo video run (5 December 2026)
+
+Run on the original guard through the live web app, with a test wallet injected into an automated browser. That wallet
+is the vault owner and the timelock's proposer and canceller. Times are UTC. The two chains' clocks differ by about a second.
+
+| Step | Chain | Time | Tx |
+| --- | --- | --- | --- |
+| Deposit 1,000 DEMO | Base | 16:24:34 | `0xe60db6f0eab5e3d7e71b4522532a5a84863e43d73dc01aba26cc3415a50cf482` |
+| Harmless change scheduled (`setFee`) | Base | 16:24:52 | `0xf665333bd8836aeec46d183937ab279e8e09ff4a08b9156f6fea3c892dab6187` |
+| Guard: classified harmless | Lasna | 16:24:51 | `0x9be1e52a002c869e0a3c417e4813f545c0167e25b62bf2bad412259a9f0b6179` |
+| Dangerous change scheduled, to be cancelled | Base | 16:25:04 | `0x56d6fa3d3cd45d0995866fb88b77f1dd4ea04254666a9b2587be053576eaf9e1` |
+| Guard: classified dangerous, armed | Lasna | 16:25:03 | `0xfac058dcbec2e650008bb5bdb12f9ef61e2935741e18f852761e756fc041e7e5` |
+| Cancelled | Base | 16:25:20 | `0xd6bd833db8d915f6d77966b29f4e6847c017f0197d07cf0e3e0d5982c25c9895` |
+| Guard: stood down | Lasna | 16:25:19 | `0xcfef10cf5a60d3611eac5bb5c57eb914096aff9f6a0c7d68d16cf2100ae654c8` |
+| Dangerous change scheduled (`setOracle`), delay 180 s | Base | 16:25:34 | `0xd0bc18550e69a71533ee557fa1a6a01dac065629acfd9a05e5288b3e3e924c05` |
+| Guard: classified dangerous, armed | Lasna | 16:25:34 | `0x7da44b98846efeda33176204c8ec828e00850406459397281915fa4e0c9e3013` |
+| Guard: exit sent | Lasna | 16:27:39 | `0xd7a36023f53b3c9018ec260805b2b73c6018da6f997b556ba52ff1f630e0e7f5` |
+| Guard: funds out | Lasna | 16:27:40 | `0xac8af48203d0992012014da1fc8c8a7d06614324919ba83f4da5610684bd2900` |
+| Vault: exited, no shares left | Base | 16:27:41 | `0x6da14250ebaadac0e54946efb7d2ed9f248b1643b1abd0c8de81464cfe3bfbae` |
+
+**Funds fully out 53 s before the change could execute.**
