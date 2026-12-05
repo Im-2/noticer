@@ -15,7 +15,7 @@ Built for the Reactive Omni Buildathon. **Work in progress, testnets only.**
 - **Milestone 3 (built):** the web app in `web/`: a landing page at `/` and the live dashboard at `/app`.
 - Not done yet: demo video.
 
-**Live demo (testnet):** https://noticer-ecru.vercel.app · [dashboard](https://noticer-ecru.vercel.app/app)
+**Live demo (testnet):** https://trynoticer.vercel.app · [dashboard](https://trynoticer.vercel.app/app)
 
 ## Live addresses (testnets)
 
@@ -29,7 +29,7 @@ Built for the Reactive Omni Buildathon. **Work in progress, testnets only.**
 
 ## Try it live (public sandbox)
 
-Anyone can try the guard from [the dashboard](https://noticer-ecru.vercel.app/app). `src/DemoSandbox.sol` is demo
+Anyone can try the guard from [the dashboard](https://trynoticer.vercel.app/app). `src/DemoSandbox.sol` is demo
 only: it owns a second `NoticerVault` and is the only proposer and canceller of that copy's timelock. Any wallet can
 call `startHarmless()`, `startDangerous()` or `cancel()`, and nothing else. A start cancels the previous change,
 refills the vault with free demo tokens and announces the new one, with a 5 minute cooldown. Addresses are in
